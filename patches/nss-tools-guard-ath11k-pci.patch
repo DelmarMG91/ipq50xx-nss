@@ -1,0 +1,44 @@
+From: ZWRT
+Subject: [PATCH] nss-tools: guard ath11k_pci modprobe on module presence
+
+Boards without a PCIe radio ship no ath11k_pci module. The
+unconditional modprobe fails there, and kmodloader syslogs the
+failure as daemon.err even with stderr redirected:
+
+  modprobe: failed to find a module named ath11k_pci
+
+on every boot. Guard on the module file, the same pattern
+nss-dwmac.init already uses for its fabric modules. Boards with
+a PCIe radio load it exactly as before.
+
+--- a/files/nss-dwmac-up
++++ b/files/nss-dwmac-up
+@@ -160,8 +160,11 @@
+   WIFI_LOADED_HERE=1
+   # A PCIe radio (QCN9074/9024 on a board that has one) takes nss.enabled from
+   # the module parameter at probe time too, so it has to be loaded here as
+-  # well - not at boot. Absent on boards without one; ignore the failure.
+-  modprobe ath11k_pci 2>/dev/null || true
++  # well - not at boot. Absent on boards without one. Guard on the module
++  # file: kmodloader syslogs a missing module as daemon.err even with
++  # stderr redirected, so probing unconditionally logs an error on every
++  # boot of a board with no PCIe radio.
++  [ -e "/lib/modules/$(uname -r)/ath11k_pci.ko" ] && modprobe ath11k_pci 2>/dev/null || true
+   echo "ath11k loaded on the $( [ "$offload" = 1 ] && echo NSS || echo host ) path"
+ }
+ 
+--- a/files/nss-dwmac.init
++++ b/files/nss-dwmac.init
+@@ -54,7 +54,11 @@
+ 	# pools would silently stay at their defaults. nss-dwmac-up sizes them
+ 	# after the arm, on every path.
+ 	modprobe ath11k_ahb 2>/dev/null
+-	modprobe ath11k_pci 2>/dev/null
++	# Guard on the module file: kmodloader syslogs a missing module
++	# as daemon.err even with stderr redirected, so probing for a
++	# PCIe radio unconditionally logs an error on every boot of a
++	# board without one.
++	[ -e "/lib/modules/$(uname -r)/ath11k_pci.ko" ] && modprobe ath11k_pci 2>/dev/null || true
+ }
+ 
+ # The DSA driver did the SerDes/uniphy bring-up at boot; take the switch

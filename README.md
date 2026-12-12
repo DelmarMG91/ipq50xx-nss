@@ -165,11 +165,15 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 
 ![系统信息](docs/screenshots/system.jpg)
 
-系统信息：Xiaomi CR8806 (M79A)，OpenWrt SNAPSHOT，内核 6.18.55
+系统信息：Xiaomi CR8806 (M79A)，内核 6.18.64，连续运行 5 天 9 小时，负载 0.10 / 0.03 / 0.01
+
+![NSS 加速](docs/screenshots/nss-offload.jpg)
+
+NSS 加速：NSS.FW.12.5-210-MP.R（fw_mask 0x3，双通道），NSS 核心负载 4%，ECM 加速连接 IPv4 13 / IPv6 30，Wi-Fi 数据面走 NSS offload
 
 ![内存状态](docs/screenshots/memory.jpg)
 
-内存状态：Total Available 6.97 MiB，Swap 84 MiB（zram 已启用）
+内存状态：Total Available 30.58 MiB / 168.80 MiB，Swap 84 MiB（zram，98% 空闲），连续运行 5 天后
 
 ![无线概览](docs/screenshots/wireless-overview.jpg)
 

@@ -483,7 +483,7 @@ jobs:
           echo "=== CN 160MHz REGDB PATCH INSTALLED ==="
           ls -l "$PATCH_DIR/520-cn-160mhz.patch"
 
-      # ath11k (IPQ5018/QCN6122): this step installs only the two 998
+      # ath11k (IPQ5018/QCN6122): this step installs the three 998
       # patches below (no fragment-ring patch is installed here).
       # 998-ath11k-dp-rx-frag-double-free.patch (Adriel Santos,
       # 2026-10-30): move the frag-0 kmemdup before the msdu is queued,
@@ -495,6 +495,13 @@ jobs:
       # against backports-7.2 after all 33 patches/ath11k/ (no 983
       # Enable-VHT-for-2G patch in this base; the 2G-branch context
       # B expects is intact).
+      # 998-ath11k-skip-fw-api2-probe-on-ahb.patch (ZWRT): AHB radios
+      # ship the legacy split firmware layout, never the API2
+      # container, so ath11k_fw_pre_init()'s firmware-2.bin probe
+      # always misses and procd logs it as a daemon error on every
+      # boot. Skip the probe on AHB, take the API1 path directly.
+      # Verified with patch --dry-run -p1 --fuzz=0 against
+      # backports-7.2 fw.c.
       - name: Install ath11k patches (IPQ5018)
         run: |
           set -Eeuo pipefail
@@ -506,9 +513,31 @@ jobs:
           cp ../patches/998-ath11k-dp-rx-frag-double-free.patch "$PATCH_DIR/"
           test -f ../patches/998-ath11k-2ghz-7935-amsdu.patch || { echo "::error:: repo patches/998-ath11k-2ghz-7935-amsdu.patch not found"; exit 1; }
           cp ../patches/998-ath11k-2ghz-7935-amsdu.patch "$PATCH_DIR/"
+          test -f ../patches/998-ath11k-skip-fw-api2-probe-on-ahb.patch || { echo "::error:: repo patches/998-ath11k-skip-fw-api2-probe-on-ahb.patch not found"; exit 1; }
+          cp ../patches/998-ath11k-skip-fw-api2-probe-on-ahb.patch "$PATCH_DIR/"
           echo "=== ATH11K PATCHES INSTALLED ==="
           ls -l "$PATCH_DIR/998-ath11k-dp-rx-frag-double-free.patch"
           ls -l "$PATCH_DIR/998-ath11k-2ghz-7935-amsdu.patch"
+          ls -l "$PATCH_DIR/998-ath11k-skip-fw-api2-probe-on-ahb.patch"
+
+      # nss-tools ath11k_pci guard: boards without a PCIe radio ship
+      # no ath11k_pci module, but nss-dwmac-up and nss-dwmac.init
+      # modprobe it unconditionally and kmodloader syslogs the
+      # failure as daemon.err on every boot. The patch guards both
+      # probes on the module file. Applied to the base tree's
+      # package/nss/nss-tools; if it does not apply (upstream
+      # changed the scripts), fail here instead of shipping the
+      # boot error again.
+      - name: Patch nss-tools ath11k_pci guard
+        run: |
+          set -Eeuo pipefail
+          trap 'status=$?; printf "ERROR: command failed at line %s (exit %s): %s\n" "$LINENO" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
+          test -f patches/nss-tools-guard-ath11k-pci.patch || { echo "::error:: repo patches/nss-tools-guard-ath11k-pci.patch not found"; exit 1; }
+          cd openwrt/package/nss/nss-tools
+          patch -p1 --fuzz=0 < ../../../../patches/nss-tools-guard-ath11k-pci.patch
+          grep -q 'ath11k_pci.ko' files/nss-dwmac-up
+          grep -q 'ath11k_pci.ko' files/nss-dwmac.init
+          echo "=== NSS-TOOLS ATH11K_PCI GUARD APPLIED ==="
 
       # PTK rekey workaround (wifi-scripts): neither radio advertises
       # CAN_REPLACE_PTK0, so mac80211 replaces the pairwise key in
