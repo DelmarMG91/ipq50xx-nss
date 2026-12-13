@@ -101,7 +101,7 @@ LuCI 密码页用户名默认 root，填新密码 + 确认 + 保存；或 SSH `p
 ## 刷机与首次开机
 
 - **首次安装**：按住 reset 通电进 trigsoft web UI（192.168.10.1），刷 `factory.ubi`。`factory.ubi` 是 OpenWrt UBI 镜像，不是原厂格式，不要当原厂固件刷到别的分区。
-- **升级**：和首次安装一样，走 trigsoft web UI（192.168.10.1）刷 `factory.ubi`。刷机不保留配置：先在 LuCI（系统 → 备份/升级）下载配置备份，刷完恢复。
+- **升级**：和首次安装一样，走 trigsoft web UI（192.168.10.1）刷 `factory.ubi`。不提供 LuCI 升级（sysupgrade）：256 MB 内存太小，上传镜像不稳定。刷机不保留配置：先在 LuCI（系统 → 备份/升级）下载配置备份，刷完恢复。
 - **首次安装（原厂分区布局）**：UART（115200 8N1）+ TFTP，启动 initramfs，把 `factory.ubi` 写到固件 UBI 分区；刷前备份原厂固件。
 - **刷坏恢复**：断电，按住 reset 再通电，多试几次进 trigsoft web UI，刷回已知好的固件。
 - **首次开机**：出厂 radio 全开，WiFi 与 root 均已设默认凭证（见上）；默认值是公开的，建议刷后改掉。
