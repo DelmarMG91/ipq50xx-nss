@@ -63,7 +63,7 @@ ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台
 - LuCI 只走 HTTP：uhttpd 的 443 监听已关（自签名证书每次登录都弹警告）；局域网可信、路由器不对外，HTTP 够用
 - 802.11s：完整版 wpad 带 Mesh 能力，LuCI 里可选 Mesh 模式，但默认不配 Mesh 接口、未真机测过
 - 无线硬件：IPQ5018（2.4G）+ QCN6122（5G），ath11k，双频 WiFi 6（802.11ax）
-- WiFi 预设（首次开机 late init 脚本）：SSID OpenWrt / OpenWrt_5G，WPA2 密码 12345678，信道 auto，2.4G HE20，5G HE160，802.11k/v 开，multicast to unicast 开，地区码 CN
+- WiFi 预设（首次开机 late init 脚本）：SSID ZWRT / ZWRT_5G，WPA2 密码 12345678，信道 auto，2.4G HE20，5G HE160，802.11k/v 开，multicast to unicast 开，地区码 CN
 - 系统时间：时区 CST-8/Asia/Shanghai，LuCI 时间格式 24 小时
 - WAN MAC：DTS 里 wan 口用 `nvmem-cells` 取 ART@0 的工厂 MAC，不继承 conduit eth1 的 MAC；不要用 UCI `macaddr` 改 DSA 口 MAC（改不了）
 - 完整版 wpad-mbedtls（含 WNM 与 MESH）；WPA3-SAE 可用
@@ -80,7 +80,7 @@ ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台
 | 项目 | 默认值 |
 |---|---|
 | WiFi 2.4G SSID | OpenWrt |
-| WiFi 5G SSID | OpenWrt_5G |
+| WiFi 5G SSID | ZWRT_5G |
 | WiFi 密码 | 12345678（WPA2） |
 | Root 密码 | password |
 

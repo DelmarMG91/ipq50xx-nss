@@ -14,7 +14,7 @@
 # flag so it never runs again. A factory re-flash wipes the overlay, so
 # the flag is gone and it runs again on the next first boot.
 #
-# Preset (user 2026-11-10): SSID OpenWrt / OpenWrt_5G, psk2, key
+# Preset (user 2026-11-10): SSID ZWRT / ZWRT_5G, psk2, key
 # 12345678, 5G: CN, ch36, HE160; 2G: driver default, HE20; 802.11k/v on.
 # Set by radio name only (radio0 = 2G, radio1 = 5G). No paths are
 # written: the device paths come from the image's own wireless defaults,
@@ -62,7 +62,7 @@ start() {
 	uci set wireless.radio0.htmode='HE20'
 	uci set wireless.radio0.cell_density='0'
 	uci set wireless.radio0.disabled='0'
-	uci set wireless.default_radio0.ssid='OpenWrt'
+	uci set wireless.default_radio0.ssid='ZWRT'
 	uci set wireless.default_radio0.encryption='psk2'
 	uci set wireless.default_radio0.key='12345678'
 	uci set wireless.default_radio0.ieee80211k='1'
@@ -98,7 +98,7 @@ start() {
 	uci set wireless.radio1.htmode='HE160'
 	uci set wireless.radio1.cell_density='0'
 	uci set wireless.radio1.disabled='0'
-	uci set wireless.default_radio1.ssid='OpenWrt_5G'
+	uci set wireless.default_radio1.ssid='ZWRT_5G'
 	uci set wireless.default_radio1.encryption='psk2'
 	uci set wireless.default_radio1.key='12345678'
 	uci set wireless.default_radio1.ieee80211k='1'
