@@ -12,7 +12,7 @@
 # wifi-iface one — hostapd and LuCI ignore it here. An older
 # wifi-preset set the wrong name; this script deletes it.
 #
-# This service runs on every boot (START=99, after wifi-preset) and
+# This service runs on every boot (START=99) and
 # re-applies ONLY these options per interface, if missing or
 # off. It never touches SSID, password, channel, htmode, country,
 # or anything else you set in LuCI. If nothing changed, it exits

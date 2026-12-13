@@ -2,7 +2,7 @@
 
 ZWRT 是小米 CR880X（CR8806 / CR8808 / CR8809，同一硬件）IPQ5000 平台的 OpenWrt 固件：GitHub Actions 自动编译带 Qualcomm NSS 硬件加速的固件。本仓库只放编译脚本、配置和设备定义，不放底包源码；编译时 workflow 按钉住的提交克隆底包再编译。
 
-**CR8806 / CR8808 / CR8809 只是运营商后缀，硬件是同一套；真正分硬件的是板本——M79A、M81、B版。**本项目所有对外命名一律以板本（M79A / M81）为准，不用运营商型号当标签。
+**CR8806 / CR8808 / CR8809 只是运营商后缀，硬件是同一套；真正分硬件的是板本——M79A、M81、B版。**固件按板本命名（M79A / M81）。
 
 > 状态：最新正式版 #51（6.18-12.5-51-1，2026-12-08 发布，M79A / M81 构建通过）。#51 只构建验证，未真机验证；M81 未真机验证。
 
@@ -131,32 +131,22 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 | `firmware` | `12.5` / `12.2` | `12.5` |
 | `base_ref` | 底包提交 | `b81f8e1d58d531a10383c22198b11233093c50f1` |
 
-- 正式版与测试版两条线：`main` 分支出正式版，`test` 分支出测试版（prerelease）。测试版测过、确认没问题后合到 `main`，正式版由 `main` 重新构建，不拿测试版的包改 tag。
+- 正式版与测试版两条线：`main` 分支出正式版，`test` 分支出测试版（prerelease）；正式版由 `main` 构建。
 - 每次构建发一个 Release（tag `内核-NSS-运行号-尝试号`，如 `6.18-12.5-51-1`，测试版加 `-beta` 后缀）：先发 draft，下载 draft 验远端摘要通过后再发布，坏版永不公开；一个 Release 里有 M79A 与 M81 两个板本的固件（`factory.ubi` + `sysupgrade.bin`），正文写明哪个文件对应哪个板本。
-- 每个 Release 正文里有 “Update” 一节，用普通人能懂的话说明本次改了什么（自动生成，不贴提交记录与 pin）。
 - 要加功能请重编译：本项目不提供自建 kmod 仓库；kmod 包带内核 vermagic，只能装在同一编译的内核上
 
 ## 注意事项
 
-- fork 后先钉住自己的 `base_ref` 与 feeds，不要跟分支走，否则无法复现
-- 保留 defconfig 守卫、targetinfo DEVICE_PACKAGES 校验、无线校验、factory 结构校验：它们专防配置符号被 defconfig 静默丢掉
-- 保留 draft → 验摘要 → 发布：不要直接发布未验的镜像
-- 加设备先看 [docs/adding-devices.md](docs/adding-devices.md)：先把硬件定义清楚（丝印、FEM、caldata），再做 profile / DTS，回来复制配置、往 workflow 加映射，最后真机跑冒烟测试
-- `nss-tools-dwmac` 必须 `=y`，不能 `=m`，否则 NSS 静默不工作且无任何报错
-- 内核 flow offloading 必须关，否则 ECM 看不到流量
+- 内核 flow offloading 必须关，否则 ECM 看不到流量，NSS 加速失效
 - 驱动必须与固件版本对应（12.5 驱动配 12.2 固件，或反过来，WiFi 计数器会一直是 0）
-- ART 分区名大小写敏感：caldata 脚本按 `/proc/mtd` 精确匹配，`0:ART` 与 `0:art` 写错一个字母就没 WiFi；移植前先看自己板子的 `/proc/mtd`
-- trigsoft 链 NAND ECC 用 4-bit；8-bit 会导致 trigsoft 写过的页无法解码（UBI 挂不上）
-- 分区布局：合并分区用 fixed-partitions（smem-part 在 trigsoft 合并表上会失败）；原厂布局用 smem-part；两者不要混用
 - M79A 的 2.4G 没有 PA（MXD7223 只有 LNA + 收发切换）：2.4G 弱是硬件，改配置修不好；M81（CTR66266）才有正常 2.4G
-- B版（YT9215S）在 NSS 树里没有 Linux 驱动，不要把 A版固件往 B版上刷
-- NSS 固件是专有二进制 blob，不是开源软件；不要把它说成开源，也不要把它直接塞进仓库（编译时由 feed 链路获取）
-- 各设备的 caldata 来自设备自己的 ART 分区，不要拷别的板子的 caldata
-- 这是 SNAPSHOT，不是正式版：底包与 feeds 已钉住以保证复现，rebase 时请重新钉住并验证
+- B版（YT9215S）与 A版交换芯片不同，A版固件不能刷 B版
+- 各设备的 caldata 来自设备自己的 ART 分区
+- 这是 SNAPSHOT 构建：底包与 NSS feed 已钉住，其余 feed 每次构建取最新
 
 ## 合规
 
-- 发布镜像时一并附带当次编译的 `config.buildinfo` 与 `feeds.buildinfo`（workflow 已收集），这是 GPL 源码提供义务的一部分
+- 每次编译的 `config.buildinfo` 与 `feeds.buildinfo` 随 workflow artifact 保存
 - NSS 固件是专有二进制 blob，不是开源软件；caldata 来自设备自己的 ART 分区
 
 ## 实机截图

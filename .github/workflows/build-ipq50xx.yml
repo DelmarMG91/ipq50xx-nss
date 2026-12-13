@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: "按主板版本选，运营商型号（8806/8808/8809）不作数。all = M79A + M81 都编（同一次 run、同一个 HEAD，默认）；M79A = CR8806/CR8808/CR8809 A版 M79（IPQ5000 + 2.4G MXD7223）单编；M81 = CR8808 A版 M81 / 红米 AX3000（IPQ5000 + 2.4G CTR66266）单编。B版（CR881x，IPQ5018）不支持，别选。选错硬件会编错固件，务必对号入座。"
+        description: "Pick by board version; carrier model numbers (8806/8808/8809) do not decide. all = M79A + M81 (same run, same HEAD, default); M79A = CR8806/CR8808/CR8809 board M79A (IPQ5000 + 2.4G MXD7223) only; M81 = CR8808 board M81 / Redmi AX3000 (IPQ5000 + 2.4G CTR66266) only. B-version boards (CR881x, IPQ5018) are not supported."
         required: true
         default: "all"
         type: choice
@@ -185,10 +185,10 @@ jobs:
               [ -e "$f" ] || continue
               b="$(basename "$f")"
               case "$b" in
-                M79A-*factory.ubi) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 首次安装: $b" ;;
-                M79A-*sysupgrade.bin) echo "- M79A (CR8806 / CR8808 / CR8809 A版) 升级: $b" ;;
-                M81-*factory.ubi) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 首次安装: $b" ;;
-                M81-*sysupgrade.bin) echo "- M81 (CR8808 A版 / Redmi AX3000 / Xiaomi AX3000) 升级: $b" ;;
+                M79A-*factory.ubi) echo "- M79A board (CR8806 / CR8808 / CR8809) first install: $b" ;;
+                M79A-*sysupgrade.bin) echo "- M79A board (CR8806 / CR8808 / CR8809) upgrade: $b" ;;
+                M81-*factory.ubi) echo "- M81 board (CR8808 M81 / Redmi AX3000 / Xiaomi AX3000) first install: $b" ;;
+                M81-*sysupgrade.bin) echo "- M81 board (CR8808 M81 / Redmi AX3000 / Xiaomi AX3000) upgrade: $b" ;;
                 *) echo "- $b" ;;
               esac
             done
@@ -234,19 +234,19 @@ jobs:
           }
           while IFS= read -r subject; do
             case "$subject" in
-              *sysupgrade*) add sysupgrade "新增 sysupgrade 升级文件：运行中的系统可以直接升级，不用进 U-Boot 重刷" ;;
-              *pin*|*Pin*) add upstream "底层（系统 / 网络加速驱动）更新到最新" ;;
-              *LuCI*|*luci*|*中文*|*language*) add luci "管理界面 / 语言相关更新" ;;
-              *WiFi*|*wifi*|*wireless*|*ath11k*|*regdb*|*160*) add wifi "WiFi 相关修复 / 更新" ;;
-              *README*|*doc*|*文档*) add doc "文档更新" ;;
-              *workflow*|*Workflow*|*Action*|*anchor*|*Anchor*) add build "构建流程调整（固件功能没有变化）" ;;
+              *sysupgrade*) add sysupgrade "Added a sysupgrade image: a running system can upgrade directly, no U-Boot reflash needed" ;;
+              *pin*|*Pin*) add upstream "Underlying system and network-acceleration drivers updated to the latest" ;;
+              *LuCI*|*luci*|*中文*|*language*) add luci "Web admin / language updates" ;;
+              *WiFi*|*wifi*|*wireless*|*ath11k*|*regdb*|*160*) add wifi "WiFi fixes / updates" ;;
+              *README*|*doc*|*文档*) add doc "Documentation updates" ;;
+              *workflow*|*Workflow*|*Action*|*anchor*|*Anchor*) add build "Build process changes (no firmware feature change)" ;;
               *) ;;
             esac
           done <<< "$RAW"
           if [ -z "$SUMMARY" ]; then
-            SUMMARY=$'\n'"- 常规更新：底层更新到最新，功能没有变化"
+            SUMMARY=$'\n'"- Routine update: underlying components updated to the latest, no feature changes"
           fi
-          CHANGELOG="本次更新：$SUMMARY"
+          CHANGELOG="What's new:$SUMMARY"
           {
             echo "RELEASE_CHANGELOG<<EOF"
             echo "$CHANGELOG"
