@@ -571,7 +571,7 @@ jobs:
           # works for packages registered in a feed index, so a manual
           # clone into feeds/ warns "No feed for package" and the
           # symbols get dropped by defconfig (this failed run #2).
-          rm -rf package/luci-theme-argon package/luci-app-argon-config package/luci-app-iperf3
+          rm -rf package/luci-theme-argon package/luci-app-argon-config
           echo "=== EXTRA PACKAGE: luci-theme-argon ==="
           git clone --depth 1 https://github.com/jerrykuku/luci-theme-argon.git package/luci-theme-argon || { echo "::error::EXTRA PACKAGE FAILED: luci-theme-argon (clone)"; exit 1; }
           git -C package/luci-theme-argon log --oneline -1
@@ -580,13 +580,6 @@ jobs:
           git clone --depth 1 https://github.com/jerrykuku/luci-app-argon-config.git package/luci-app-argon-config || { echo "::error::EXTRA PACKAGE FAILED: luci-app-argon-config (clone)"; exit 1; }
           git -C package/luci-app-argon-config log --oneline -1
           echo "ARGON_CONFIG_COMMIT=$(git -C package/luci-app-argon-config rev-parse HEAD)" >> "$GITHUB_ENV"
-          echo "=== EXTRA PACKAGE: luci-app-iperf3 ==="
-          git clone --depth 1 https://github.com/Gevatter-Tod/luci-app-iperf3.git package/luci-app-iperf3 || { echo "::error::EXTRA PACKAGE FAILED: luci-app-iperf3 (clone)"; exit 1; }
-          # Its Makefile includes ../../luci.mk (feed layout); in package/
-          # that path does not exist, point it at the luci feed copy.
-          sed -i 's|include ../../luci.mk|include $(TOPDIR)/feeds/luci/luci.mk|' package/luci-app-iperf3/Makefile
-          grep -q 'feeds/luci/luci.mk' package/luci-app-iperf3/Makefile || { echo "::error::luci-app-iperf3 Makefile patch failed"; exit 1; }
-          git -C package/luci-app-iperf3 log --oneline -1
           # Third-party-sources ledger (upstream-style): a file in
           # artifacts recording every extra source's repo + commit.
           # Appended (>>), never overwritten: the M81 board-data line
@@ -594,7 +587,6 @@ jobs:
           {
             echo "luci-theme-argon master $(git -C package/luci-theme-argon rev-parse HEAD)"
             echo "luci-app-argon-config master $(git -C package/luci-app-argon-config rev-parse HEAD)"
-            echo "luci-app-iperf3 master $(git -C package/luci-app-iperf3 rev-parse HEAD)"
           } >> ../third-party-sources.txt
           echo "=== EXTRA PACKAGES OK ==="
 
@@ -671,8 +663,6 @@ jobs:
             '^CONFIG_PACKAGE_tcpdump-mini=y$' \
             '^CONFIG_PACKAGE_sqm-scripts-nss=y$' \
             '^CONFIG_PACKAGE_luci-app-sqm=y$' \
-            '^CONFIG_PACKAGE_iperf3=y$' \
-            '^CONFIG_PACKAGE_luci-app-iperf3=y$' \
             '^CONFIG_PACKAGE_kmod-ifb=y$' \
             '^CONFIG_PACKAGE_ca-bundle=y$' \
             '^CONFIG_PACKAGE_adblock=y$' \
