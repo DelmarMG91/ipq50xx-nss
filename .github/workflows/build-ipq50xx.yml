@@ -47,7 +47,7 @@ on:
       base_ref:
         description: "kuncy7/openwrt-nss-edma commit to build. Default is the HEAD of c3po-tag-8021q as seen on the repo page on 2026-11-25; refresh it when rebasing."
         required: true
-        default: "b81f8e1d58d531a10383c22198b11233093c50f1"
+        default: "17d00f4a1b096698ca703a4c41ba651b0ba40ac9"
 
 jobs:
   build-cr8806:
