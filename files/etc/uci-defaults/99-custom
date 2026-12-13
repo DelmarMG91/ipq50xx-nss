@@ -69,4 +69,12 @@ if grep -q '^DISTRIB_DESCRIPTION=' /etc/openwrt_release 2>/dev/null; then
 	fi
 fi
 
+# --- zram swap size (256 MB board, ~168 MiB visible) ---
+# Default is half of visible RAM (84 MB) and it sat 98% unused while
+# a LuCI firmware upload OOM-killed uhttpd. 256 MB of zram (lz4) lets
+# cold pages swap out compressed instead of killing processes.
+uci set system.@system[0].zram_size_mb='256'
+uci set system.@system[0].zram_comp_algo='lz4'
+uci commit system
+
 exit 0
