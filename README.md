@@ -101,7 +101,7 @@ LuCI 密码页用户名默认 root，填新密码 + 确认 + 保存；或 SSH `p
 ## 刷机与首次开机
 
 - **首次安装**：按住 reset 通电进 trigsoft web UI（192.168.10.1），刷 `factory.ubi`。`factory.ubi` 是 OpenWrt UBI 镜像，不是原厂格式，不要当原厂固件刷到别的分区。
-- **升级（已有本固件在运行）**：用 `sysupgrade.bin`，LuCI（系统 → 备份/升级）或命令行 `sysupgrade` 刷入。升级保留配置可选（建议首次升级不保留，从干净状态开始）。
+- **升级**：和首次安装一样，走 trigsoft web UI（192.168.10.1）刷 `factory.ubi`。刷机不保留配置：先在 LuCI（系统 → 备份/升级）下载配置备份，刷完恢复。
 - **首次安装（原厂分区布局）**：UART（115200 8N1）+ TFTP，启动 initramfs，把 `factory.ubi` 写到固件 UBI 分区；刷前备份原厂固件。
 - **刷坏恢复**：断电，按住 reset 再通电，多试几次进 trigsoft web UI，刷回已知好的固件。
 - **首次开机**：出厂 radio 全开，WiFi 与 root 均已设默认凭证（见上）；默认值是公开的，建议刷后改掉。
@@ -119,7 +119,7 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 | 分区 | rootfs 36M + rootfs_1 36M + overlay 31M + data 13.5M（双槽） | rootfs 116.5M 一个分区（UBI：kernel + rootfs + rootfs_data，单槽） |
 | overlay 空间 | 31M（独立分区） | ~82.5M（UBI 内的 rootfs_data，自动扩） |
 
-刷机规则：走 trigsoft web UI（192.168.10.1）刷 `factory.ubi`——原厂、合并都能刷，刷完都能启动（刷完一定是合并表）。别走原厂 recovery、手动 mtd 写到 36M 的 rootfs 槽、sysupgrade——那些路子不改表，刷完还是原厂表，内核起不来。M81 分区与 M79A 相同，规则一样。
+刷机规则：走 trigsoft web UI（192.168.10.1）刷 `factory.ubi`——原厂、合并都能刷，刷完都能启动（刷完一定是合并表）。别走原厂 recovery、手动 mtd 写到 36M 的 rootfs 槽——那些路子不改表，刷完还是原厂表，内核起不来。M81 分区与 M79A 相同，规则一样。
 
 ## 编译
 
@@ -132,7 +132,7 @@ mtd0–17（SBL1、MIBIB、APPSBL、ART 等）原厂与合并一模一样；刷�
 | `base_ref` | 底包提交 | `b81f8e1d58d531a10383c22198b11233093c50f1` |
 
 - 正式版与测试版两条线：`main` 分支出正式版，`test` 分支出测试版（prerelease）；正式版由 `main` 构建。
-- 每次构建发一个 Release（tag `内核-NSS-运行号-尝试号`，如 `6.18-12.5-51-1`，测试版加 `-beta` 后缀）：先发 draft，下载 draft 验远端摘要通过后再发布，坏版永不公开；一个 Release 里有 M79A 与 M81 两个板本的固件（`factory.ubi` + `sysupgrade.bin`），正文写明哪个文件对应哪个板本。
+- 每次构建发一个 Release（tag `内核-NSS-运行号-尝试号`，如 `6.18-12.5-51-1`，测试版加 `-beta` 后缀）：先发 draft，下载 draft 验远端摘要通过后再发布，坏版永不公开；一个 Release 里有 M79A 与 M81 两个板本的固件（`factory.ubi`），正文写明哪个文件对应哪个板本。
 - 要加功能请重编译：本项目不提供自建 kmod 仓库；kmod 包带内核 vermagic，只能装在同一编译的内核上
 
 ## 注意事项
