@@ -76,13 +76,6 @@ jobs:
     concurrency:
       group: ipq50xx-${{ matrix.device }}
       cancel-in-progress: false
-    strategy:
-      # To add a device later: add its profile name here AND a mapping line in
-      # the "Apply device config" step AND a config file in configs/.
-      # If the base tree has no profile for it yet, also add its .dts and
-      # .mk.inc to dts/ (the "Install custom devices" step injects them).
-      matrix:
-        device: ["${{ matrix.device }}"]
     steps:
       - name: Checkout project
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
@@ -1265,3 +1258,4 @@ jobs:
           echo "=== RELEASE PUBLISHED: $VERSION ==="
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
