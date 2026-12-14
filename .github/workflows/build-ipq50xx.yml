@@ -1,11 +1,7 @@
 # Build IPQ50xx NSS firmware — thin caller (laipeng668-style).
 #
-# The build itself lives in build-ipq50xx-shared.yml (reusable workflow);
-# this file only collects the dispatch inputs and passes them through,
-# so adding a device later means adding a job here, not editing the build.
-# Permissions (contents:write for release, actions:write for cache) are
-# set on the calling job: a reusable workflow runs with its caller's
-# permissions.
+# One workflow builds every device (matrix) and publishes ONE
+# release per build with all models' firmware in it.
 #
 # Two lines, one release per build (not one per board):
 # - main builds publish a stable release (--latest);
@@ -19,8 +15,7 @@
 # is the distinction that matters — NOT the operator model numbers
 # (8806/8808/8809 are carrier suffixes; a CR8808 exists as both M79A and
 # M81). The menu values are translated here to the internal device names
-# (xiaomi_cr8806 / xiaomi_cr8808) that the shared workflow expects, so
-# the shared workflow itself is untouched by this rename.
+# (xiaomi_cr8806 / xiaomi_cr8808) used as the matrix device.
 
 name: Build ZWRT IPQ50xx NSS firmware
 
