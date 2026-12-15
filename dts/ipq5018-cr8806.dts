@@ -371,7 +371,12 @@
 
 			partition@a80000 {
 				label = "rootfs";
-				reg = <0x0a80000 0x7480000>;
+				reg = <0x0a80000 0x2400000>;
+			};
+
+			partition@2e80000 {
+				label = "extra_ubi";
+				reg = <0x2e80000 0x5080000>;
 			};
 		};
 	};
