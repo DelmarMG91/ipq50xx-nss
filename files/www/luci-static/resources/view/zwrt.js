@@ -34,7 +34,7 @@ return view.extend({
 			E('p', {}, _('Checking for updates...'))
 		]);
 		fetch('https://api.github.com/repos/jerome3389-a11y/cr880x-ipq5000-nss/releases/latest')
-		.then(function(r){ return r.json(); })
+		.then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
 		.then(function(rel){
 			updateBox.innerHTML = '';
 			updateBox.appendChild(E('h3', {}, _('Firmware updates')));
