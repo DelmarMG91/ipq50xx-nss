@@ -591,6 +591,13 @@ jobs:
           git clone --depth 1 https://github.com/jerrykuku/luci-app-argon-config.git package/luci-app-argon-config || { echo "::error::EXTRA PACKAGE FAILED: luci-app-argon-config (clone)"; exit 1; }
           git -C package/luci-app-argon-config log --oneline -1
           echo "ARGON_CONFIG_COMMIT=$(git -C package/luci-app-argon-config rev-parse HEAD)" >> "$GITHUB_ENV"
+          rm -rf package/OpenWrt-nikki
+          echo "=== EXTRA PACKAGE: OpenWrt-nikki ==="
+          git clone --depth 1 https://github.com/nikkinikki-org/OpenWrt-nikki.git package/OpenWrt-nikki || { echo "::error::EXTRA PACKAGE FAILED: OpenWrt-nikki (clone)"; exit 1; }
+          git -C package/OpenWrt-nikki log --oneline -1
+          NIKKI_COMMIT="$(git -C package/OpenWrt-nikki rev-parse HEAD)"
+          echo "NIKKI_COMMIT=$NIKKI_COMMIT" >> "$GITHUB_ENV"
+          rm -rf package/OpenWrt-nikki/mihomo-alpha
           # Third-party-sources ledger (upstream-style): a file in
           # artifacts recording every extra source's repo + commit.
           # Appended (>>), never overwritten: the M81 board-data line
@@ -598,6 +605,7 @@ jobs:
           {
             echo "luci-theme-argon master $(git -C package/luci-theme-argon rev-parse HEAD)"
             echo "luci-app-argon-config master $(git -C package/luci-app-argon-config rev-parse HEAD)"
+            echo "OpenWrt-nikki main $NIKKI_COMMIT"
           } >> ../third-party-sources.txt
           echo "=== EXTRA PACKAGES OK ==="
 
