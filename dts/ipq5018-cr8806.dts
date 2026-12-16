@@ -228,18 +228,13 @@
 		reg = <0>;
 		nand-ecc-engine = <&qpic_nand>;
 		/*
-		 * NAND ECC strength is 4-bit (step 512), NOT 8-bit.
-		 * kuncy7's stock-U-Boot note ("stock U-Boot uses 8-bit ECC")
-		 * does NOT apply to trigsoft-chain devices: trigsoft's
-		 * modified U-Boot reads/writes NAND with 4-bit-compatible
-		 * ECC, so an 8-bit kernel cannot decode trigsoft-written
-		 * pages (UBI attach fails, no boot). Build #6 (8-bit)
-		 * failed exactly this way via trigsoft web flash, while
-		 * HZYITC 5.4 (4-bit) and ImmortalWrt (default = 4-bit)
-		 * both boot. Diagnosis 2026-11-03 (build6-diagnosis).
+		 * Hardware verified via live dmesg on this CR8808 (M79A):
+		 * GigaDevice GD5F1GQ5REYIG (0xc8/0x41, 2048+128B OOB).
+		 * Both trigsoft U-Boot and hzyitc 5.4 QSDK use 8-bit BCH ECC
+		 * (cw_size=532, cw_data=516, strength=8, parity_bytes=16, steps=4).
 		 */
 		nand-ecc-step-size = <512>;
-		nand-ecc-strength = <4>;
+		nand-ecc-strength = <8>;
 		nand-bus-width = <8>;
 
 		partitions {
@@ -371,12 +366,7 @@
 
 			partition@a80000 {
 				label = "rootfs";
-				reg = <0x0a80000 0x2400000>;
-			};
-
-			partition@2e80000 {
-				label = "extra_ubi";
-				reg = <0x2e80000 0x5080000>;
+				reg = <0x0a80000 0x7480000>;
 			};
 		};
 	};

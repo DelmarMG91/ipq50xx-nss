@@ -271,41 +271,27 @@ jobs:
             test ! -f "$f" || { echo "::error:: $f still present"; exit 1; }
           done
 
-      - name: Patch cr8806 NAND ECC to 4-bit (trigsoft chain)
+      - name: Verify cr8806 NAND ECC is 8-bit (GD5F1GQ5REYIG 128B OOB)
         run: |
           set -Eeuo pipefail
           trap 'status=$?; printf "ERROR: command failed at line %s (exit %s): %s\n" "$LINENO" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
           cd openwrt
-          # Build #6 diagnosis (2026-11-03): the kuncy7 base DTS forces
-          # 8-bit NAND ECC, which is correct for a stock-U-Boot chain
-          # but wrong for the trigsoft chain on this device: trigsoft's
-          # modified U-Boot reads/writes NAND with 4-bit-compatible
-          # ECC, so an 8-bit kernel cannot decode trigsoft-written
-          # pages (UBI attach fails, no boot). HZYITC 5.4 (4-bit) and
-          # ImmortalWrt (default = 4-bit) both boot via trigsoft web
-          # flash; Build #6 (8-bit) was the only failure.
-          # Build #8 (SMEM_PART.md §6.1): the cr8806 DTS is now a
-          # repo-side override (dts/ipq5018-cr8806.dts) that the
-          # "Install custom devices" step already copied over the base
-          # DTS, so it already carries 4-bit AND fixed-partitions.
-          # This step is therefore IDEMPOTENT: patch 8->4 only if an
-          # 8-bit occurrence is still present (pure base-tree case),
-          # then assert exactly one 4-bit and zero 8-bit. (The M81 DTS
-          # is fixed repo-side in dts/ipq5018-cr8808.dts; this step
-          # only affects cr8806.)
+          # Verified on live hardware (hzyitc 5.4 dmesg): GD5F1GQ5REYIG
+          # (0xc8/0x41, OOB=128B) uses 8-bit BCH ECC (cw_size 532,
+          # strength 8, parity_bytes 16, steps 4).
           DTS="target/linux/qualcommax/dts/ipq5018-cr8806.dts"
           test -f "$DTS" || { echo "::error:: $DTS not found"; exit 1; }
-          if [ "$(grep -c 'nand-ecc-strength = <8>;' "$DTS" || true)" -ne 0 ]; then
-            sed -i '/^&qpic_nand/,/^};/ s/nand-ecc-strength = <8>;/nand-ecc-strength = <4>;/' "$DTS"
+          if [ "$(grep -c 'nand-ecc-strength = <4>;' "$DTS" || true)" -ne 0 ]; then
+            sed -i '/^&qpic_nand/,/^};/ s/nand-ecc-strength = <4>;/nand-ecc-strength = <8>;/' "$DTS"
           fi
-          echo "--- after patch ---"
+          echo "--- after verify ---"
           grep -n 'nand-ecc-strength' "$DTS"
-          if [ "$(grep -c 'nand-ecc-strength = <4>;' "$DTS" || true)" -ne 1 ]; then
-            echo "::error:: expected exactly one 4-bit strength"
+          if [ "$(grep -c 'nand-ecc-strength = <8>;' "$DTS" || true)" -ne 1 ]; then
+            echo "::error:: expected exactly one 8-bit strength"
             exit 1
           fi
-          if [ "$(grep -c 'nand-ecc-strength = <8>;' "$DTS" || true)" -ne 0 ]; then
-            echo "::error:: 8-bit strength still present after patch"
+          if [ "$(grep -c 'nand-ecc-strength = <4>;' "$DTS" || true)" -ne 0 ]; then
+            echo "::error:: 4-bit strength still present after patch"
             exit 1
           fi
           # Guard: the fixed-partitions override must have landed
